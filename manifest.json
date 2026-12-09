@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Assistente NR-10 - Parque Solar",
+  "short_name": "APR Solar",
+  "description": "Assistente offline de segurança e análise de riscos em usinas fotovoltaicas.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f4f8",
+  "theme_color": "#10243a",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

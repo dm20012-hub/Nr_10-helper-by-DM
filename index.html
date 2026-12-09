@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="APR Solar">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Assistente NR-10 | Parque Solar</title>
+<style>
+:root{--navy:#10243a;--blue:#164e78;--bg:#f1f4f8;--green:#16834a;--orange:#d97706;--red:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);color:#172536;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--navy);color:#fff;padding:24px 17px 20px;padding-top:max(24px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:23px}
+header p{font-size:13px;color:#cbd5e1}
+.container{max-width:760px;margin:auto;padding:14px}
+.card{background:#fff;padding:16px;border-radius:13px;margin-bottom:14px;box-shadow:0 2px 8px #0000000c}
+h2{font-size:19px;margin-top:4px}
+h3{font-size:16px}
+label{font-size:13px;font-weight:600;display:block;margin-top:12px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-top:6px;font-size:16px;background:#fff;color:#172536}
+textarea{min-height:80px;resize:vertical}
+button{border:0;border-radius:9px;padding:13px 15px;font-size:14px;font-weight:700;background:var(--blue);color:#fff;cursor:pointer}
+button.secondary{background:#e5edf5;color:var(--navy)}
+button.danger{background:#a82727}
+button.small{padding:9px 12px;font-size:12px}
+button.full{width:100%;margin-top:12px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.menu button{min-height:75px}
+.menu button.active{background:#0f766e}
+.hidden{display:none!important}
+.notice{padding:13px;border-radius:9px;background:#fff2ce;color:#674a00;font-size:13px;line-height:1.5;margin-bottom:13px}
+.danger-notice{background:#fde8e8;color:#7f1d1d}
+.info{background:#eaf2fa;border-left:4px solid var(--blue);padding:12px;border-radius:6px;font-size:13px;line-height:1.5;margin:10px 0}
+.hazard{border:1px solid #dce3eb;border-radius:9px;padding:12px;margin:10px 0}
+.hazard-title{font-weight:700;font-size:14px}
+.hazard small{color:#64748b;display:block;margin-top:3px}
+.hazard label{font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+.hazard input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
+.cat{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#164e78;margin-top:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.risk{padding:12px;border-radius:8px;margin-top:10px;font-weight:700;font-size:13px}
+.low{background:#dcfce7;color:#166534}
+.medium{background:#fef3c7;color:#854d0e}
+.high{background:#ffedd5;color:#9a3412}
+.critical{background:#fee2e2;color:#991b1b}
+.pending{background:#eef2f6;color:#475569}
+.result{line-height:1.55;overflow-wrap:anywhere}
+.result h3{margin-top:20px}
+.result table{width:100%;border-collapse:collapse;font-size:12px}
+.result td,.result th{border:1px solid #d7dee7;padding:7px;text-align:left;vertical-align:top}
+.result th{background:#edf2f7}
+.sign{margin-top:26px;border-top:1px solid #172536;padding-top:4px;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hist{border:1px solid #dce3eb;border-radius:9px;padding:12px;margin:10px 0}
+footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
+@media(max-width:400px){.grid2{grid-template-columns:1fr}}
+@media print{
+  header,.menu,.no-print,footer,.notice:not(.print-ok){display:none!important}
+  body{background:#fff}
+  .container{padding:0;max-width:none}
+  .card{box-shadow:none;border:0}
+  .page{display:none!important}
+  #apr{display:block!important}
+  #apr>.card:not(#relatorio){display:none!important}
+  #relatorio{display:block!important}
+  .result{font-size:11px}
+  button{display:none!important}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>☀️ ASSISTENTE NR-10</h1>
+<p>Segurança em parques solares fotovoltaicos</p>
+<div id="connection" class="small">Verificando aplicativo...</div>
+</header>
+
+<main class="container">
+
+<div class="notice danger-notice">
+<strong>ATENÇÃO – SEGURANÇA ELÉTRICA</strong><br>
+Módulos fotovoltaicos podem produzir tensão enquanto recebem luz. Desligar o inversor não garante que os circuitos CC estejam desenergizados. Não execute intervenções com base apenas neste aplicativo.
+</div>
+
+<nav class="menu no-print">
+<button data-page="apr" onclick="showPage('apr')">📋 Nova APR</button>
+<button data-page="biblioteca" onclick="showPage('biblioteca')">⚠️ Perigos solares</button>
+<button data-page="historico" onclick="showPage('historico')">📁 Histórico</button>
+<button data-page="orientacoes" onclick="showPage('orientacoes')">📚 Orientações</button>
+</nav>
+
+<!-- APR -->
+<section id="apr" class="page">
+<div class="card">
+<h2>1. Identificação da atividade</h2>
+
+<label>Nome da usina / parque solar</label>
+<input id="usina" placeholder="Nome da usina">
+
+<label>Local / setor / bloco / inversor</label>
+<input id="local" placeholder="Ex.: Bloco 03 - Inversor INV-04">
+
+<label>Atividade a executar</label>
+<textarea id="atividade" placeholder="Descreva detalhadamente o serviço"></textarea>
+
+<div class="grid2">
+<div><label>Data</label><input id="data" type="date"></div>
+<div><label>Horário previsto</label><input id="horario" type="time"></div>
+</div>
+
+<label>Responsável pela análise</label>
+<input id="responsavel" placeholder="Nome do responsável">
+
+<label>Equipe envolvida</label>
+<textarea id="equipe" placeholder="Nomes e funções dos trabalhadores"></textarea>
+
+<label>Equipamento / instalação</label>
+<select id="equipamento">
+<option>Módulos fotovoltaicos</option>
+<option>Strings e circuitos CC</option>
+<option>Conectores e cabeamento CC</option>
+<option>Caixa de junção / string box</option>
+<option>Inversor</option>
+<option>Quadro elétrico CA</option>
+<option>Transformador</option>
+<option>Subestação</option>
+<option>Sistema de aterramento</option>
+<option>Estruturas e trackers</option>
+<option>Cabine de média tensão</option>
+<option>Sistema de armazenamento (baterias)</option>
+<option>Estradas e áreas externas</option>
+<option>Outro</option>
+</select>
+
+<label>Outro equipamento, se aplicável</label>
+<input id="outroEquipamento">
+
+<label>Tipo de circuito</label>
+<select id="circuito">
+<option>Não informado</option>
+<option>Corrente contínua (CC)</option>
+<option>Corrente alternada (CA)</option>
+<option>CC e CA</option>
+<option>Média / alta tensão</option>
+<option>Não se aplica</option>
+</select>
+
+<label>Tensão nominal / faixa de tensão</label>
+<input id="tensao" placeholder="Conforme documentação da instalação">
+
+<label>Condição dos módulos</label>
+<select id="geracao">
+<option>Não verificada</option>
+<option>Expostos à luz / gerando</option>
+<option>Sem exposição solar aparente</option>
+<option>Condição desconhecida</option>
+</select>
+
+<label>Condição da instalação</label>
+<select id="condicao">
+<option>Não verificada</option>
+<option>Em operação</option>
+<option>Desligada parcialmente</option>
+<option>Desenergizada e isolada conforme procedimento</option>
+<option>Condição desconhecida</option>
+</select>
+
+<div class="info">A seleção de uma condição não comprova ausência de tensão, isolamento de fontes ou segurança para intervenção. Esses pontos devem ser verificados em campo.</div>
+</div>
+
+<div class="card">
+<h2>2. Condições ambientais e riscos adicionais</h2>
+<div id="ambientais"></div>
+</div>
+
+<div class="card">
+<h2>3. Identificação de perigos</h2>
+<p>Selecione todos os perigos existentes ou potencialmente presentes na atividade.</p>
+<div id="perigos"></div>
+</div>
+
+<div class="card">
+<h2>4. Avaliação dos riscos</h2>
+<div class="info">Escala ilustrativa: probabilidade de 1 a 5 e severidade de 1 a 5. O produto gera uma indicação de prioridade e não substitui a metodologia oficial de risco da empresa (PGR).</div>
+<div id="avaliacoes"></div>
+</div>
+
+<div class="card">
+<h2>5. Medidas de controle</h2>
+<p class="small">Marque apenas as medidas que serão efetivamente aplicadas e conferidas em campo.</p>
+<div id="controles"></div>
+</div>
+
+<div class="card">
+<h2>6. Verificações antes da atividade</h2>
+<p class="small">Responda após verificação real. Não presuma conformidade.</p>
+<div id="verificacoes"></div>
+</div>
+
+<div class="card">
+<h2>7. Observações e plano de ação</h2>
+<label>Medidas adicionais definidas pela equipe</label>
+<textarea id="medidasAdicionais"></textarea>
+<label>Pendências identificadas</label>
+<textarea id="pendencias"></textarea>
+<label>Plano de emergência / resgate aplicável</label>
+<textarea id="emergencia" placeholder="Comunicação, recursos, ponto de encontro, procedimento de emergência"></textarea>
+<label>Observações</label>
+<textarea id="observacoes"></textarea>
+<button class="full" onclick="gerarAPR()">GERAR RELATÓRIO APR</button>
+<button class="full secondary no-print" onclick="novaAPR()">LIMPAR FORMULÁRIO</button>
+</div>
+
+<div class="card hidden" id="relatorio">
+<div id="conteudoRelatorio" class="result"></div>
+<button class="full no-print" onclick="window.print()">🖨️ IMPRIMIR / SALVAR PDF</button>
+<button class="full secondary no-print" onclick="salvarAPR()">💾 SALVAR NO HISTÓRICO</button>
+</div>
+</section>
+
+<!-- BIBLIOTECA -->
+<section id="biblioteca" class="page hidden">
+<div class="card">
+<h2>Biblioteca de perigos em parques solares</h2>
+<p>Perigos típicos, consequências e controles a avaliar.</p>
+<div id="listaBiblioteca"></div>
+</div>
+</section>
+
+<!-- HISTÓRICO -->
+<section id="historico" class="page hidden">
+<div class="card">
+<h2>Histórico de APRs</h2>
+<div id="listaHistorico"></div>
+<button class="full secondary no-print" onclick="exportarDados()">EXPORTAR BACKUP JSON</button>
+<label class="no-print">Restaurar backup JSON</label>
+<input class="no-print" type="file" id="importarArquivo" accept=".json,application/json">
+<button class="full danger no-print" onclick="apagarHistorico()">APAGAR HISTÓRICO</button>
+</div>
+</section>
+
+<!-- ORIENTAÇÕES -->
+<section id="orientacoes" class="page hidden">
+<div class="card">
+<h2>Orientações de segurança</h2>
+<h3>Geração fotovoltaica</h3>
+<p>Os módulos podem produzir tensão CC quando iluminados. A interrupção da saída CA do inversor não significa que todos os circuitos CC estejam sem tensão.</p>
+<h3>Bloqueio e etiquetagem</h3>
+<p>Verifique todas as fontes e possibilidades de retorno, incluindo circuitos CA, CC, alimentação auxiliar, armazenamento e outras fontes. Aplique o procedimento formal de isolamento, bloqueio e verificação definido pela instalação.</p>
+<h3>Arco elétrico</h3>
+<p>A avaliação deve considerar tensão, corrente de curto-circuito disponível, energia incidente quando aplicável, equipamentos, limites de aproximação e procedimento específico.</p>
+<h3>Calor e radiação solar</h3>
+<p>Avalie temperatura, exposição, hidratação, pausas, sombra, aclimatação e plano de resposta ao estresse térmico.</p>
+<h3>Descargas atmosféricas</h3>
+<p>Siga o procedimento meteorológico da usina. Suspenda e retome atividades conforme critérios técnicos e regras locais.</p>
+<h3>Referências a verificar</h3>
+<ul>
+<li>NR-01 – Gerenciamento de Riscos Ocupacionais</li>
+<li>NR-06 – Equipamento de Proteção Individual</li>
+<li>NR-10 – Segurança em Instalações e Serviços em Eletricidade</li>
+<li>NR-12 – Máquinas e Equipamentos, quando aplicável</li>
+<li>NR-17 – Ergonomia</li>
+<li>NR-21 – Trabalho a Céu Aberto</li>
+<li>NR-23 – Proteção Contra Incêndios</li>
+<li>NR-26 – Sinalização de Segurança</li>
+<li>NR-35 – Trabalho em Altura, quando aplicável</li>
+</ul>
+<div class="notice">A lista deve ser complementada conforme os riscos reais e as atividades do empreendimento.</div>
+</div>
+</section>
+
+</main>
+
+<footer>Assistente NR-10 Solar • Ferramenta de apoio técnico offline • Dados armazenados localmente</footer>
+
+<script src="app.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(e => console.error("Falha no cache:", e));
+  });
+}
+</script>
+</body>
+</html>
